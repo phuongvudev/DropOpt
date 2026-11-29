@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://phuongvudev.github.io/DropOpt/sitemap.xml

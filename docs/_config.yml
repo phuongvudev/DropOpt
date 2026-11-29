@@ -1,0 +1,6 @@
+title: DropOpt
+description: Kéo thả để nén ảnh, video, PDF trên thanh menu macOS
+lang: vi
+theme: jekyll-theme-primer
+exclude:
+  - images/README.md

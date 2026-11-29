@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DropOpt — Kéo thả để nén ảnh, video, PDF trên Mac</title>
+<meta name="description" content="DropOpt nén ảnh, video và PDF ngay trên thanh menu macOS: kéo file vào, chọn đích (Web, Slack, Email, Zalo, Discord…), nhận file nhẹ hơn 50–80% để kéo thẳng vào app. Chạy hoàn toàn trên máy, dùng bộ mã hoá phần cứng Apple Silicon. Thử ngay trên trang.">
+<meta name="keywords" content="nén ảnh Mac, nén video Mac, nén PDF Mac, giảm dung lượng ảnh, chuyển WebP, image compressor macOS, video compressor macOS, DropOpt">
+<link rel="canonical" href="https://phuongvudev.github.io/DropOpt/">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:site_name" content="DropOpt">
+<meta property="og:title" content="DropOpt — Thả file vào, nhận file nhẹ ra">
+<meta property="og:description" content="Nén ảnh, video, PDF đúng giới hạn Slack, Email, Zalo, Discord… chỉ bằng một cú kéo thả trên Mac.">
+<meta property="og:url" content="https://phuongvudev.github.io/DropOpt/">
+<meta property="og:image" content="https://phuongvudev.github.io/DropOpt/images/icon.png">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0B2A8A">
+<link rel="icon" type="image/png" href="images/icon.png">
+<link rel="apple-touch-icon" href="images/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "DropOpt",
+  "description": "Ứng dụng thanh menu macOS nén ảnh, video và PDF bằng kéo thả, với preset theo đích: Web, Slack, Email, Zalo, Discord, Instagram, YouTube, hồ sơ online.",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "macOS 14 or later",
+  "softwareVersion": "1.0.0",
+  "inLanguage": ["vi", "en"],
+  "url": "https://phuongvudev.github.io/DropOpt/",
+  "downloadUrl": "https://github.com/phuongvudev/DropOpt/releases/latest",
+  "author": { "@type": "Person", "name": "Vũ Phương", "url": "https://github.com/phuongvudev" }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    { "@type": "Question", "name": "DropOpt có gửi file của tôi lên mạng không?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Không. Mọi việc nén chạy ngay trên Mac bằng ImageIO, AVFoundation, VideoToolbox và PDFKit. File không rời khỏi máy." } },
+    { "@type": "Question", "name": "File gốc có bị mất không?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Mặc định DropOpt lưu file mới cạnh file gốc với hậu tố _opt. Nếu chọn Ghi đè, bản gốc luôn được chuyển vào Thùng rác trước khi thay thế." } },
+    { "@type": "Question", "name": "DropOpt nén được những định dạng nào?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Ảnh PNG, JPG, HEIC, WebP, AVIF, TIFF, GIF, BMP, RAW; video MP4, MOV, M4V, 3GP; và PDF. Có thể xuất sang WebP, AVIF, JPEG, PNG, HEIC, GIF động, M4A hoặc ảnh từng trang PDF." } }
+  ]
+}
+</script>
+
+<style>
+/* VOICE practical tool for people who send files all day: short, exact, Vietnamese first
+   IDEA drop in, lighter out: the arrow in the app icon falling into the notch
+   PICTURE the menu-bar popover with preset chips; drop a real image, watch it shrink, drag the result out
+   COLOUR white ground, shared ink #1E2A78 (VietIME, VClip), DropOpt deep blue → sky from the icon, mint "saved" green from the icon's bar
+   TYPE Be Vietnam Pro 800 titles, Be Vietnam Pro text, JetBrains Mono for sizes and keys (same family as VClip)
+   LAYOUT laptop: title row, then the demo desktop full width; phone: stacked */
+:root{color-scheme:light dark;
+  --bg:light-dark(#FBFCFF,#0B0F24);--ink:light-dark(#1E2A78,#E8EBFF);--soft:light-dark(#4A5390,#A6AEE0);
+  --rule:light-dark(#DFE5F5,#222850);--card:light-dark(#FFFFFF,#151A38);--blue:#1E6FE0;--deep:#0B2A8A;--sky:#7FD3FF;
+  --mint:light-dark(#139C6E,#4FD1A1);--hl:#FFD166;--win:light-dark(#F3F6FC,#131834);
+  --panel:light-dark(rgba(255,255,255,.88),rgba(26,31,66,.9));
+  --sans:"Be Vietnam Pro",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 var(--sans);overflow-x:clip}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
+.page{max-width:1160px;margin:0 auto;padding:0 max(4vw,16px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0;flex-wrap:wrap}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:19px;text-decoration:none}
+.brand img{width:34px;height:34px}
+header nav{display:flex;gap:22px;align-items:center;font-size:15px;flex-wrap:wrap}
+header nav a{text-decoration:none;color:var(--soft)}
+header nav a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.dl{background:var(--ink);color:var(--bg)!important;padding:9px 16px;border-radius:8px;font-weight:700}
+.dl:hover{text-decoration:none!important;filter:brightness(1.15)}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px 48px;align-items:end;padding:28px 0 8px}
+.hero h1{font-weight:800;font-size:clamp(36px,5.4vw,64px);line-height:1.04;letter-spacing:-.035em;margin:0;text-wrap:balance}
+.hero h1 span{display:block;font-weight:500;color:var(--soft);letter-spacing:-.03em}
+.lead{font-size:19px;line-height:1.55;margin:0 0 20px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:12px 20px;border-radius:10px;font-weight:700;text-decoration:none;border:2px solid var(--ink);font-size:16px}
+.btn.solid{background:var(--ink);color:var(--bg)}
+.btn.solid:hover{filter:brightness(1.15)}
+.btn.line:hover{background:var(--card)}
+.fine{font-size:14px;color:var(--soft);margin:12px 0 0}
+kbd,.num{font:600 .82em var(--mono)}
+kbd{padding:2px 7px;border:1.5px solid var(--rule);border-bottom-width:3px;border-radius:6px;background:var(--card);white-space:nowrap}
+/* ---------- Demo desktop ---------- */
+.demo{margin:36px 0 10px;position:relative}
+.demo::before{content:"";position:absolute;inset:40px -2% -24px;border-radius:28px;background:linear-gradient(135deg,var(--deep),var(--sky));opacity:.16;z-index:-1}
+.desk{position:relative;border-radius:14px;border:1px solid var(--rule);box-shadow:0 30px 60px -30px rgba(11,42,138,.55);overflow:hidden;min-height:560px;
+  background:radial-gradient(120% 90% at 15% 110%,#7FD3FF55,transparent 60%),radial-gradient(90% 80% at 100% 0%,#1E6FE088,transparent 60%),linear-gradient(160deg,#0B2A8A,#132F7A 55%,#1C4FB8)}
+.mb{display:flex;align-items:center;gap:18px;height:30px;padding:0 14px;background:rgba(10,16,48,.45);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:#fff;font-size:13px}
+.mb b{font-weight:700}.mb .sp{flex:1}
+.notch{position:absolute;left:50%;top:0;transform:translateX(-50%);width:170px;height:30px;background:#000;border-radius:0 0 12px 12px}
+.mbi{display:grid;place-items:center;width:28px;height:22px;border-radius:6px;border:0;background:transparent;color:#fff;cursor:pointer;padding:0}
+.mbi.on{background:rgba(255,255,255,.22)}
+.mbi svg{width:16px;height:16px}
+.files{position:absolute;left:clamp(16px,4vw,40px);top:64px;display:grid;gap:18px;justify-items:center;z-index:1}
+.ficon{display:grid;justify-items:center;gap:4px;color:#fff;font-size:12px;text-align:center;width:96px;cursor:grab;user-select:none;-webkit-user-select:none;background:none;border:0;font-family:inherit;padding:4px;border-radius:8px}
+.ficon:hover{background:rgba(255,255,255,.12)}
+.ficon canvas,.ficon .ph{width:64px;height:48px;border-radius:4px;box-shadow:0 4px 10px rgba(0,0,0,.35);border:2px solid #fff;background:#fff}
+.ficon small{opacity:.75;font-family:var(--mono);font-size:11px}
+/* ---------- Popover (giống app thật) ---------- */
+.pop{position:absolute;z-index:5;top:38px;right:clamp(8px,3vw,24px);width:min(400px,calc(100% - 16px));background:var(--panel);backdrop-filter:blur(26px) saturate(1.6);-webkit-backdrop-filter:blur(26px) saturate(1.6);border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);border-radius:18px;box-shadow:0 24px 50px -12px rgba(5,10,40,.55);padding:12px;color:var(--ink);transform-origin:top right;animation:pop .16s ease-out}
+.pop[hidden]{display:none}
+@keyframes pop{from{opacity:0;transform:translateY(-6px) scale(.97)}}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.chip{display:grid;justify-items:center;gap:2px;padding:8px 4px;border-radius:10px;border:1px solid color-mix(in srgb,var(--ink) 10%,transparent);background:var(--card);color:var(--soft);font:600 12px var(--sans);cursor:pointer}
+.chip svg{width:18px;height:18px}
+.chip[aria-checked=true]{color:var(--blue);border:2px solid var(--blue);background:color-mix(in srgb,var(--blue) 8%,var(--card))}
+.psub{font-size:12px;color:var(--soft);margin:8px 2px 10px;min-height:2.6em;line-height:1.35}
+.dz{display:grid;place-items:center;text-align:center;gap:6px;height:132px;border:2px dashed color-mix(in srgb,var(--blue) 45%,transparent);border-radius:14px;background:color-mix(in srgb,var(--blue) 5%,transparent);color:var(--soft);font-size:14px;cursor:pointer;transition:background .12s,border-color .12s;padding:10px}
+.dz svg{width:30px;height:30px;color:var(--blue)}
+.dz b{color:var(--ink)}
+.dz.over{border-color:var(--blue);border-style:solid;background:color-mix(in srgb,var(--blue) 16%,transparent)}
+.rh{display:flex;justify-content:space-between;align-items:center;margin:12px 2px 6px;font:600 11px var(--mono);letter-spacing:.06em;color:var(--soft)}
+.rh button{border:0;background:none;color:var(--soft);font:inherit;cursor:pointer;padding:4px}
+.rows{display:grid;gap:6px;max-height:230px;overflow-y:auto}
+.empty{font-size:13px;color:var(--soft);padding:12px 4px;text-align:center}
+.row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 8px;border-radius:10px;background:var(--card);border:1px solid color-mix(in srgb,var(--ink) 8%,transparent);text-decoration:none;color:inherit}
+a.row{cursor:grab}a.row:hover{border-color:color-mix(in srgb,var(--blue) 45%,transparent)}
+.row img,.row .th{width:40px;height:40px;border-radius:6px;object-fit:cover;background:var(--win)}
+.row .nm{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .mt{font:11.5px var(--mono);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .sv{font:700 13px var(--mono);color:var(--mint)}
+.row .sv.no{color:var(--soft);font-weight:600}
+.bar{height:4px;border-radius:2px;background:var(--rule);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--sky));transition:width .5s ease-out}
+.tries{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.tries button,.tries label{min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:700 15px var(--sans);cursor:pointer;display:inline-flex;align-items:center}
+.tries button:hover,.tries label:hover{background:var(--win)}
+.tries span{font-size:15px;color:var(--soft)}
+#toast{font-size:15px;color:var(--soft);min-height:24px;margin-top:6px}
+/* ---------- Sections ---------- */
+section{padding:clamp(44px,6vw,80px) 0 0}
+h2{font-weight:800;font-size:clamp(28px,3.6vw,42px);line-height:1.08;letter-spacing:-.025em;margin:0 0 10px;text-wrap:balance}
+.intro{font-size:18px;color:var(--soft);margin:0 0 28px;max-width:44em}
+.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px}
+.feat h3{font-size:18px;margin:12px 0 4px;line-height:1.3}
+.feat p{margin:0;font-size:16px;color:var(--soft)}
+.feat svg{width:52px;height:52px}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 32px;border-top:2px solid var(--ink)}
+.pr{padding:13px 0;border-bottom:1px solid var(--rule)}
+.pr b{display:block;font-size:16px}
+.pr span{font-size:14px;color:var(--soft);line-height:1.45;display:block}
+.cat{font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--blue);margin:26px 0 0}
+.ways{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 40px;border-top:2px solid var(--ink)}
+.ways div{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid var(--rule);font-size:16px}
+.ways span:last-child{text-align:right;color:var(--soft)}
+.light{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}
+.facts{display:grid;gap:14px}
+.fact{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;padding:16px 0;border-bottom:1px solid var(--rule)}
+.fact b{font-size:clamp(26px,3vw,34px);font-weight:800;letter-spacing:-.02em;white-space:nowrap;grid-row:span 2;align-self:center;min-width:4.2em;color:var(--blue)}
+.fact strong{font-size:17px}.fact span{font-size:15px;color:var(--soft)}
+.install{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;background:var(--ink);color:var(--bg);border-radius:22px;padding:clamp(28px,4vw,52px)}
+.install h2{color:var(--bg)}
+.steps{margin:0;padding-left:22px;font-size:17px}.steps li{margin:10px 0}
+.install a{color:inherit;text-decoration-color:var(--hl);text-decoration-thickness:2px;text-underline-offset:3px}
+.install kbd{color:var(--ink)}
+.pkg{background:var(--bg);color:var(--ink);border-radius:14px;padding:22px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.pkg img{width:84px;height:84px}
+.pkg h3{margin:0;font-size:20px}.pkg p{margin:4px 0 12px;color:var(--soft);font-size:15px}
+details{border-bottom:1px solid var(--rule);padding:14px 0}
+summary{cursor:pointer;font-weight:700;font-size:18px;list-style-position:outside}
+details p{margin:10px 0 0;color:var(--soft);max-width:48em}
+code{font:.88em var(--mono);background:var(--win);border:1px solid var(--rule);border-radius:5px;padding:1px 5px}
+footer{margin:64px 0 0;padding:28px 0 40px;border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;font-size:14px;color:var(--soft)}
+footer nav{display:flex;gap:18px;flex-wrap:wrap}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.feats{grid-template-columns:repeat(2,minmax(0,1fr))}.light,.install{grid-template-columns:1fr}}
+@media(max-width:600px){header nav a:not(.dl){display:none}.feats,.ways{grid-template-columns:1fr}.desk{min-height:600px}.files{display:none}.pop{left:8px;right:8px;width:auto}.notch{width:110px}.mb .hide{display:none}.pkg{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <a class="brand" href="./" aria-label="DropOpt, trang chủ"><img src="images/icon.png" alt="">DropOpt</a>
+    <nav aria-label="Mục lục">
+      <a href="#thu">Thử ngay</a>
+      <a href="#tinh-nang">Tính năng</a>
+      <a href="#preset">Preset</a>
+      <a href="#cai-dat">Cài đặt</a>
+      <a class="dl" href="https://github.com/phuongvudev/DropOpt/releases/latest">Tải về</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <h1>Thả file vào, <span>nhận file nhẹ ra.</span></h1>
+    <div>
+      <p class="lead">DropOpt nén ảnh, video và PDF ngay trên thanh menu Mac. Kéo file vào, chọn nơi sẽ gửi (Web, Slack, Email, Zalo…), rồi kéo file đã nén thẳng vào app đó.</p>
+      <div class="actions">
+        <a class="btn solid" href="https://github.com/phuongvudev/DropOpt/releases/latest">Tải DropOpt cho Mac</a>
+        <a class="btn line" href="#thu">Thử ngay trên trang</a>
+      </div>
+      <p class="fine">macOS 14 trở lên · Apple Silicon và Intel · Tiếng Việt và English</p>
+    </div>
+  </div>
+
+  <div class="demo" id="thu">
+    <div class="desk" id="desk">
+      <div class="mb"><b></b><b>Finder</b><span class="hide">Tệp</span><span class="hide">Sửa</span><span class="hide">Xem</span><span class="sp"></span>
+        <button class="mbi on" id="mbi" aria-label="Mở / đóng DropOpt" aria-expanded="true" title="DropOpt — kéo file vào đây để nén">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m-5-5 5 5 5-5"/><path d="M5 20h14"/></svg>
+        </button>
+        <span class="hide num" id="clock">9:41</span>
+      </div>
+      <div class="notch" aria-hidden="true"></div>
+
+      <div class="files" id="files" aria-label="File mẫu trên màn hình">
+        <button class="ficon" draggable="true" data-sample="photo"><canvas width="64" height="48"></canvas>anh-du-lich.jpg<small id="szPhoto">…</small></button>
+        <button class="ficon" draggable="true" data-sample="shot"><canvas width="64" height="48"></canvas>chup-man-hinh.png<small id="szShot">…</small></button>
+      </div>
+
+      <div class="pop" id="pop" role="dialog" aria-label="DropOpt">
+        <div class="chips" id="chips" role="radiogroup" aria-label="Preset"></div>
+        <p class="psub" id="psub"></p>
+        <div class="dz" id="dz" role="button" tabindex="0" aria-label="Chọn ảnh để nén">
+          <div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>
+            <div id="dzt"><b>Kéo thả ảnh vào đây</b><br>hoặc nhấn để chọn</div>
+          </div>
+        </div>
+        <div class="rh"><span id="rcount">GẦN ĐÂY</span><button id="clr" title="Xóa lịch sử (không xóa file)">Xóa</button></div>
+        <div class="rows" id="rows"><div class="empty">Chưa có file nào — kết quả hiện ở đây, kéo ra Finder hoặc app bất kỳ.</div></div>
+      </div>
+      <input type="file" id="pick" accept="image/*" multiple hidden>
+    </div>
+    <div class="tries">
+      <button id="bSample">Nén ảnh mẫu</button>
+      <label for="pick">Chọn ảnh của bạn…</label>
+      <span>Trang này nén ảnh bằng trình duyệt để bạn xem trước. Ảnh không rời khỏi máy. App thật nén cả video và PDF, nhanh hơn nhiều.</span>
+    </div>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <section id="tinh-nang" aria-labelledby="h-feat">
+    <h2 id="h-feat">Gửi file không còn bị chê nặng</h2>
+    <p class="intro">Slack giới hạn, Email trả về, Zalo nén mờ, website tải chậm. DropOpt biết giới hạn của từng nơi và nén vừa khít, không cần mở app chỉnh ảnh hay dò thông số.</p>
+    <div class="feats" id="feats"></div>
+  </section>
+
+  <section id="preset" aria-labelledby="h-preset">
+    <h2 id="h-preset">22 preset, chọn theo nơi sẽ gửi</h2>
+    <p class="intro">Mỗi preset gói sẵn định dạng, độ phân giải, chất lượng và giới hạn dung lượng cho ảnh, video và PDF. Bốn preset hay dùng nằm trên thanh nhanh; preset nào cũng chỉnh lại được.</p>
+    <div id="plist"></div>
+  </section>
+
+  <section aria-labelledby="h-ways">
+    <h2 id="h-ways">Thả vào đâu cũng được</h2>
+    <p class="intro">DropOpt nằm trên thanh menu, nhận file từ bất cứ đâu bạn đang làm.</p>
+    <div class="ways">
+      <div><span>Kéo file lên biểu tượng trên thanh menu</span><span>Nén ngay với preset đang chọn</span></div>
+      <div><span>Kéo file lên mép trên màn hình</span><span>Khay Notch trượt xuống nhận file</span></div>
+      <div><span>Chuột phải trong Finder → Thao tác nhanh</span><span>Nén tới 500 file một lần</span></div>
+      <div><span>Copy file rồi <kbd>⌘V</kbd> trong bảng DropOpt</span><span>Dán và nén từ bộ nhớ tạm</span></div>
+      <div><span>Thả cả thư mục</span><span>Tự quét mọi ảnh, video, PDF bên trong</span></div>
+      <div><span>Kéo kết quả ra khỏi danh sách</span><span>Thả thẳng vào Slack, Mail, trình duyệt</span></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-light">
+    <div class="light">
+      <div>
+        <h2 id="h-light">Nhanh vì dùng đúng phần cứng của Mac</h2>
+        <p class="intro">DropOpt viết bằng Swift, dùng thẳng ImageIO, AVFoundation, VideoToolbox và PDFKit của macOS. Video đi qua bộ mã hoá phần cứng Media Engine của Apple Silicon, không ngốn CPU.</p>
+        <p class="intro">Mọi thứ chạy trên máy bạn. Không tải lên máy chủ, không cần tài khoản để nén.</p>
+      </div>
+      <div class="facts">
+        <div class="fact"><b>50–80%</b><strong>Nhẹ hơn với preset Balanced</strong><span>Giữ định dạng gốc và chất lượng mắt thường không phân biệt được.</span></div>
+        <div class="fact"><b>3–5×</b><strong>Nén video lớn nhanh hơn</strong><span>Giải mã và thu nhỏ bằng phần cứng, mã hoá một lượt, chỉ đóng gói lại khi không cần nén.</span></div>
+        <div class="fact"><b>&lt; 2%</b><strong>Thì bỏ qua, không phình file</strong><span>File đã tối ưu sẵn được giữ nguyên. Màu Display P3 / sRGB giữ đúng 100%.</span></div>
+        <div class="fact"><b>Tự điều</b><strong>Tốc độ theo pin và nhiệt độ</strong><span>Chạy hết sức khi cắm sạc và máy mát; tự giảm khi dùng pin, Chế độ nguồn điện thấp, máy nóng hay thiếu RAM.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cai-dat" aria-labelledby="h-install">
+    <div class="install">
+      <div>
+        <h2 id="h-install">Cài đặt trong một phút</h2>
+        <ol class="steps">
+          <li>Tải file <b>DropOpt.dmg</b> ở trang <a href="https://github.com/phuongvudev/DropOpt/releases/latest">Releases</a>.</li>
+          <li>Mở file, kéo <b>DropOpt</b> vào thư mục <b>Applications</b>.</li>
+          <li>Mở DropOpt. Biểu tượng mũi tên xuất hiện trên thanh menu.</li>
+          <li>Kéo một tấm ảnh hay video lên biểu tượng đó. Xong.</li>
+        </ol>
+      </div>
+      <div class="pkg">
+        <img src="images/icon.png" alt="Biểu tượng DropOpt">
+        <div>
+          <h3>DropOpt cho macOS</h3>
+          <p>Ký và notarize bởi Apple · tự cập nhật · macOS 14+ · Universal</p>
+          <a class="btn solid" href="https://github.com/phuongvudev/DropOpt/releases/latest">Tải bản mới nhất</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-faq">
+    <h2 id="h-faq">Hỏi đáp</h2>
+    <details open><summary>DropOpt có gửi file của tôi lên mạng không?</summary><p>Không. Mọi việc nén chạy ngay trên Mac bằng ImageIO, AVFoundation, VideoToolbox và PDFKit. File không rời khỏi máy.</p></details>
+    <details><summary>File gốc có bị mất không?</summary><p>Mặc định DropOpt lưu file mới cạnh file gốc, thêm hậu tố <code>_opt</code>. Nếu chọn <b>Ghi đè</b> trong <b>Cài đặt → Đầu ra</b>, bản gốc luôn được chuyển vào Thùng rác trước khi thay thế.</p></details>
+    <details><summary>Nén được những định dạng nào?</summary><p>Ảnh PNG, JPG, HEIC, WebP, AVIF, TIFF, GIF, BMP, RAW; video MP4, MOV, M4V, 3GP; và PDF (chữ vẫn là vector, sắc nét). Có thể xuất sang WebP, AVIF, JPEG, PNG, HEIC, GIF động, âm thanh M4A, hoặc tách mỗi trang PDF thành ảnh.</p></details>
+    <details><summary>Ảnh có còn lưu vị trí GPS không?</summary><p>Mặc định DropOpt xóa toạ độ GPS và thông tin thiết bị (EXIF) khỏi ảnh. Preset <b>In ấn &amp; Lưu trữ</b> giữ EXIF; bạn bật/tắt được trong Cài đặt.</p></details>
+    <details><summary>Video dài quá có nén vừa 8 MB được không?</summary><p>DropOpt tự hạ độ phân giải (tới 360p) và bitrate để vừa giới hạn, kể cả video rất dài. Bitrate có mức sàn để hình không vỡ, nên video quá dài có thể nhỉnh hơn giới hạn; khi đó hãy chọn preset lớn hơn như Gmail hay Zalo.</p></details>
+    <details><summary>Có lên Mac App Store không?</summary><p>Chưa. DropOpt phát hành dạng .dmg đã được Apple notarize, mở bình thường như app tải từ App Store, và tự kiểm tra bản cập nhật.</p></details>
+  </section>
+
+  <footer>
+    <span>© 2026 Vũ Phương</span>
+    <nav aria-label="Liên kết">
+      <a href="https://github.com/phuongvudev/DropOpt/releases/latest">Tải về</a>
+      <a href="https://phuongvudev.github.io/VClip/">VClip, bộ nhớ tạm cho Mac</a>
+      <a href="https://phuongvudev.github.io/VietIME/">VietIME, bộ gõ tiếng Việt</a>
+    </nav>
+  </footer>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const kb = n => n >= 1048576 ? (n / 1048576).toFixed(n >= 10485760 ? 0 : 1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+const toast = $('toast');
+let tt; const say = m => { toast.textContent = m; clearTimeout(tt); tt = setTimeout(() => toast.textContent = '', 3600); };
+
+/* 4 preset thanh nhanh, thông số ảnh lấy đúng từ Preset.swift (format, quality, maxDimension) */
+const ICON = {
+  balanced: '<path d="M12 4v16M5 20h14M4 8h16M6 8l-3 6a3 3 0 0 0 6 0zM18 8l-3 6a3 3 0 0 0 6 0z"/>',
+  web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  slack: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 7v10M15 7v10M7 9h10M7 15h10"/>',
+  email: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'
+};
+const P = {
+  balanced: {n:'Balanced', fmt:'keep', q:.85, max:0, sub:'Giảm 50–80% dung lượng, giữ định dạng gốc và chất lượng mắt thường (4K HEVC, q=85)'},
+  web: {n:'Web', fmt:'image/webp', q:.80, max:2048, sub:'Chuyển ảnh sang WebP (q=80, max 2048px), Video H.264 1080p faststart, PDF 150 DPI'},
+  slack: {n:'Slack <8M', fmt:'keep', q:.75, max:1920, sub:'Gửi nhanh qua Slack / Zalo (< 8 MB): Video HEVC ép chuẩn 7.6 MB, ảnh 1920px'},
+  email: {n:'Email <2M', fmt:'image/jpeg', q:.70, max:1600, sub:'Đính kèm Email (< 2 MB): Video HEVC 1.85 MB (720p), ảnh JPEG 1600px, PDF 110 DPI'}
+};
+let cur = 'web', recent = [];
+const chips = $('chips');
+chips.innerHTML = Object.entries(P).map(([k, p]) => `<button class="chip" role="radio" data-p="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>${p.n}</button>`).join('');
+const setPreset = k => { cur = k; chips.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-checked', c.dataset.p === k)); $('psub').textContent = P[k].sub; };
+chips.onclick = e => { const c = e.target.closest('.chip'); if (c) setPreset(c.dataset.p); };
+setPreset(cur);
+
+/* Ảnh mẫu vẽ bằng canvas: 1 "ảnh chụp" JPEG chất lượng cao, 1 ảnh chụp màn hình PNG */
+function drawPhoto(c, w, h) {
+  const x = c.getContext('2d'), s = w / 3000;
+  const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#FF9A8B'); g.addColorStop(.55, '#FFD166'); g.addColorStop(1, '#7FD3FF');
+  x.fillStyle = g; x.fillRect(0, 0, w, h);
+  x.fillStyle = '#FFF3C4'; x.beginPath(); x.arc(w * .7, h * .42, 160 * s, 0, 7); x.fill();
+  x.fillStyle = '#3B3A8F'; x.beginPath(); x.moveTo(0, h * .7); x.lineTo(w * .28, h * .45); x.lineTo(w * .46, h * .62); x.lineTo(w * .66, h * .4); x.lineTo(w, h * .75); x.lineTo(w, h); x.lineTo(0, h); x.fill();
+  x.fillStyle = '#1E2A78'; x.beginPath(); x.moveTo(0, h * .85); x.lineTo(w * .35, h * .68); x.lineTo(w * .6, h * .84); x.lineTo(w, h * .7); x.lineTo(w, h); x.lineTo(0, h); x.fill();
+  if (w > 200) { const d = x.getImageData(0, 0, w, h), a = d.data; for (let i = 0; i < a.length; i += 4) { const n = (Math.random() - .5) * 26; a[i] += n; a[i + 1] += n; a[i + 2] += n; } x.putImageData(d, 0, 0); }   // hạt nhiễu như ảnh thật
+}
+function drawShot(c, w, h) {
+  const x = c.getContext('2d'), s = w / 2880;
+  x.fillStyle = '#F3F6FC'; x.fillRect(0, 0, w, h);
+  x.fillStyle = '#E3E8F5'; x.fillRect(0, 0, w, 90 * s);
+  x.fillStyle = '#FFFFFF'; x.fillRect(0, 90 * s, 560 * s, h);
+  for (let i = 0; i < 14; i++) { x.fillStyle = i === 2 ? '#1E6FE0' : '#C9D2EA'; x.fillRect(48 * s, (160 + i * 90) * s, (i % 3 ? 380 : 300) * s, 34 * s); }
+  for (let r = 0; r < 3; r++) for (let k = 0; k < 3; k++) {
+    x.fillStyle = '#FFFFFF'; x.fillRect((640 + k * 740) * s, (170 + r * 560) * s, 680 * s, 500 * s);
+    x.fillStyle = ['#7FD3FF', '#4FD1A1', '#FFD166'][(r + k) % 3]; x.fillRect((640 + k * 740) * s, (170 + r * 560) * s, 680 * s, 280 * s);
+    x.fillStyle = '#1E2A78'; x.font = `700 ${40 * s}px sans-serif`; x.fillText(`Báo cáo quý ${r * 3 + k + 1}`, (680 + k * 740) * s, (530 + r * 560) * s);
+    x.fillStyle = '#8A93BF'; x.fillRect((680 + k * 740) * s, (570 + r * 560) * s, 420 * s, 22 * s);
+  }
+}
+const SAMPLES = {
+  photo: {name: 'anh-du-lich.jpg', w: 3000, h: 2000, draw: drawPhoto, type: 'image/jpeg', q: .97},
+  shot: {name: 'chup-man-hinh.png', w: 2880, h: 1800, draw: drawShot, type: 'image/png'}
+};
+const sampleFile = k => new Promise(res => {
+  const S = SAMPLES[k];
+  if (S.file) return res(S.file);
+  const c = document.createElement('canvas'); c.width = S.w; c.height = S.h; S.draw(c, S.w, S.h);
+  c.toBlob(b => res(S.file = new File([b], S.name, {type: S.type})), S.type, S.q);
+});
+document.querySelectorAll('.ficon').forEach(f => SAMPLES[f.dataset.sample].draw(f.querySelector('canvas'), 64, 48));
+Promise.all(['photo', 'shot'].map(sampleFile)).then(([a, b]) => { $('szPhoto').textContent = kb(a.size); $('szShot').textContent = kb(b.size); });
+
+/* Nén thật bằng canvas, theo đúng quy tắc của app: không phình file (< 2% thì giữ nguyên) */
+async function compress(file) {
+  const p = P[cur];
+  const bmp = await createImageBitmap(file);
+  const r = p.max && Math.max(bmp.width, bmp.height) > p.max ? p.max / Math.max(bmp.width, bmp.height) : 1;
+  const w = Math.round(bmp.width * r), h = Math.round(bmp.height * r);
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  c.getContext('2d').drawImage(bmp, 0, 0, w, h); bmp.close();
+  let type = p.fmt === 'keep' ? (['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ? file.type : 'image/jpeg') : p.fmt;
+  let blob = await new Promise(res => c.toBlob(res, type, p.q));
+  if (blob.type !== type) { type = 'image/jpeg'; blob = await new Promise(res => c.toBlob(res, type, p.q)); }   // Safari chưa xuất được WebP
+  const ext = {'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp'}[type];
+  const base = file.name.replace(/\.[^.]+$/, '');
+  return {blob, name: `${base}_opt.${ext}`, w, h, skip: blob.size >= file.size * .98};
+}
+
+const rows = $('rows');
+function render() {
+  $('rcount').textContent = recent.length ? `GẦN ĐÂY · ${recent.length}` : 'GẦN ĐÂY';
+  if (!recent.length) { rows.innerHTML = '<div class="empty">Chưa có file nào — kết quả hiện ở đây, kéo ra Finder hoặc app bất kỳ.</div>'; return; }
+  rows.innerHTML = recent.map(j => {
+    if (!j.done) return `<div class="row"><div class="th"></div><div><div class="nm">${esc(j.src.name)}</div><div class="mt">${P[j.p].n} · đang nén…</div><div class="bar"><i style="width:${j.pct}%"></i></div></div><span></span></div>`;
+    if (j.err) return `<div class="row"><div class="th"></div><div><div class="nm">${esc(j.src.name)}</div><div class="mt">Lỗi đọc ảnh</div></div><span class="sv no">—</span></div>`;
+    const saved = Math.round((1 - j.out.blob.size / j.src.size) * 100);
+    return j.out.skip
+      ? `<div class="row"><img src="${j.url}" alt=""><div><div class="nm">${esc(j.src.name)}</div><div class="mt">${kb(j.src.size)} · Đã tối ưu sẵn</div></div><span class="sv no">0%</span></div>`
+      : `<a class="row" href="${j.url}" download="${esc(j.out.name)}" title="Nhấn để tải, hoặc kéo ra màn hình"><img src="${j.url}" alt=""><div><div class="nm">${esc(j.out.name)}</div><div class="mt">${kb(j.src.size)} → ${kb(j.out.blob.size)} · ${j.out.w}×${j.out.h}</div></div><span class="sv">−${saved}%</span></a>`;
+  }).join('');
+}
+async function run(list) {
+  const imgs = [...list].filter(f => f.type.startsWith('image/'));
+  if (!imgs.length) { say('Trang thử chỉ nén ảnh. Video và PDF nén được trong app thật.'); return; }
+  if (imgs.length < list.length) say('Trang thử bỏ qua video/PDF — app thật nén được cả hai.');
+  pop.hidden = false; $('mbi').classList.add('on');
+  for (const src of imgs) {
+    const j = {src, p: cur, pct: 8, done: false};
+    recent.unshift(j); recent = recent.slice(0, 8); render();
+    requestAnimationFrame(() => { j.pct = 70; render(); });
+    try { j.out = await compress(src); j.url = URL.createObjectURL(j.out.skip ? src : j.out.blob); }
+    catch { j.err = true; }
+    j.done = true; render();
+    if (j.out && !j.out.skip) say(`Đã nén ${src.name}: ${kb(src.size)} → ${kb(j.out.blob.size)}. Nhấn hoặc kéo dòng kết quả để lấy file.`);
+    else if (j.out) say(`${src.name} đã tối ưu sẵn (giảm < 2%), DropOpt giữ nguyên file.`);
+  }
+}
+
+/* Kéo thả: vào cả "màn hình" giả, như kéo lên biểu tượng thanh menu */
+const desk = $('desk'), dz = $('dz'), pop = $('pop');
+let dragSample = null;
+document.querySelectorAll('.ficon').forEach(f => {
+  f.addEventListener('dragstart', e => { dragSample = f.dataset.sample; e.dataTransfer.setData('text/plain', SAMPLES[dragSample].name); e.dataTransfer.effectAllowed = 'copy'; });
+  f.addEventListener('dragend', () => { dragSample = null; dz.classList.remove('over'); });
+  f.addEventListener('click', async () => run([await sampleFile(f.dataset.sample)]));
+});
+desk.addEventListener('dragover', e => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; dz.classList.add('over'); $('dzt').innerHTML = '<b>Thả chuột để nén ngay!</b>'; pop.hidden = false; });
+desk.addEventListener('dragleave', e => { if (!desk.contains(e.relatedTarget)) resetDz(); });
+desk.addEventListener('drop', async e => {
+  e.preventDefault(); resetDz();
+  if (dragSample) return run([await sampleFile(dragSample)]);
+  if (e.dataTransfer.files.length) run(e.dataTransfer.files);
+});
+const resetDz = () => { dz.classList.remove('over'); $('dzt').innerHTML = '<b>Kéo thả ảnh vào đây</b><br>hoặc nhấn để chọn'; };
+dz.onclick = () => $('pick').click();
+dz.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('pick').click(); } };
+$('pick').onchange = e => { run(e.target.files); e.target.value = ''; };
+$('bSample').onclick = async () => run([await sampleFile('photo')]);
+$('clr').onclick = () => { recent.forEach(j => j.url && URL.revokeObjectURL(j.url)); recent = []; render(); };
+$('mbi').onclick = () => { pop.hidden = !pop.hidden; $('mbi').classList.toggle('on', !pop.hidden); $('mbi').setAttribute('aria-expanded', !pop.hidden); };
+document.addEventListener('paste', e => { if (e.clipboardData.files.length && desk.getBoundingClientRect().bottom > 0) run(e.clipboardData.files); });   // ⌘V dán ảnh, như app thật
+const tick = () => { $('clock').textContent = new Date().toLocaleTimeString('vi-VN', {hour: '2-digit', minute: '2-digit'}); }; tick(); setInterval(tick, 30000);
+
+/* Tính năng */
+const F = [
+  ['Preset theo nơi gửi', 'Chọn Slack, Email, Zalo, Discord hay Web — DropOpt tự biết giới hạn dung lượng và kích thước phù hợp.', '<rect x="6" y="8" width="18" height="16" rx="4" fill="var(--blue)"/><rect x="28" y="8" width="18" height="16" rx="4" fill="var(--rule)"/><rect x="6" y="28" width="18" height="16" rx="4" fill="var(--rule)"/><rect x="28" y="28" width="18" height="16" rx="4" fill="var(--sky)"/>'],
+  ['Ảnh, video, PDF trong một chỗ', 'Ba bộ máy nén riêng: ImageIO cho ảnh, VideoToolbox cho video, PDFKit cho PDF giữ chữ vector sắc nét.', '<rect x="4" y="12" width="20" height="28" rx="3" fill="var(--sky)"/><rect x="16" y="8" width="20" height="28" rx="3" fill="var(--blue)"/><rect x="28" y="14" width="20" height="28" rx="3" fill="var(--deep)"/><path d="M35 24v9l7-4.5z" fill="#fff"/>'],
+  ['Vừa khít giới hạn dung lượng', 'Video được ép đúng mức đích (7.6 MB cho Slack, 9.4 MB cho Discord, 1.85 MB cho Email) thay vì đoán mò.', '<rect x="6" y="20" width="40" height="14" rx="7" fill="var(--rule)"/><rect x="6" y="20" width="34" height="14" rx="7" fill="var(--mint)"/><path d="M40 12v30" stroke="var(--ink)" stroke-width="3" stroke-dasharray="4 3"/>'],
+  ['Kéo ra là dùng', 'File đã nén hiện trong danh sách Gần đây — kéo thẳng vào Slack, Mail, trình duyệt, hoặc tự copy vào bộ nhớ tạm.', '<rect x="6" y="10" width="26" height="32" rx="4" fill="var(--rule)"/><rect x="20" y="18" width="26" height="20" rx="4" fill="var(--blue)"/><path d="M28 28h12m-4-4 4 4-4 4" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>'],
+  ['Đổi định dạng', 'WebP, AVIF, HEIC, JPEG, PNG; video sang GIF động hoặc tách âm thanh M4A; PDF thành ảnh từng trang.', '<rect x="6" y="14" width="16" height="22" rx="3" fill="var(--sky)"/><rect x="30" y="14" width="16" height="22" rx="3" fill="var(--blue)"/><path d="M20 25h12m-4-4 4 4-4 4" stroke="var(--ink)" stroke-width="3" fill="none" stroke-linecap="round"/>'],
+  ['Riêng tư, an toàn', 'Chạy hoàn toàn trên máy. Xóa GPS và thông tin thiết bị khỏi ảnh. Ghi đè thì bản gốc vào Thùng rác trước.', '<rect x="12" y="22" width="28" height="22" rx="5" fill="var(--blue)"/><path d="M18 22v-6a8 8 0 0 1 16 0v6" fill="none" stroke="var(--ink)" stroke-width="4"/><circle cx="26" cy="33" r="3" fill="#fff"/>']
+];
+$('feats').innerHTML = F.map(([h, p, svg]) => `<div class="feat"><svg viewBox="0 0 52 52" aria-hidden="true">${svg}</svg><h3>${h}</h3><p>${p}</p></div>`).join('');
+
+/* 22 preset, nhóm và mô tả lấy từ Preset.swift */
+const PL = [
+  ['Thanh nhanh', [['Balanced', 'Nhẹ hơn 50–80%, giữ định dạng gốc (4K HEVC, q=85)'], ['Web & SEO', 'Ảnh WebP q=80 tối đa 2048px, video H.264 1080p, PDF 150 DPI'], ['Slack <8MB', 'Video HEVC 7.6 MB, ảnh 1920px'], ['Email <2MB', 'Video HEVC 1.85 MB 720p, ảnh JPEG 1600px, PDF 110 DPI']]],
+  ['Chat, cộng đồng & email', [['Gmail / Outlook <20MB', 'Video H.264 1080p ~19 MB, ảnh JPEG 2560px'], ['Zalo & Messenger', 'Video H.264 720p ~24 MB, ảnh JPEG 2048px giữ nét chữ'], ['Discord <10MB', 'Video HEVC 1080p 9.4 MB, ảnh 2560px q=82'], ['GitHub / Jira <10MB', 'Ảnh chụp màn hình giữ PNG, video H.264 ~9.5 MB']]],
+  ['Web, SEO & mạng xã hội', [['Social HD 1080p', 'Reels, TikTok, Facebook, YouTube: H.264 1080p q=88'], ['Instagram / Threads', 'Ảnh JPEG 1440px vừa khung 4:5, video 1080p q=90'], ['YouTube 4K', 'H.264 4K bitrate cao, audio 192 kbps'], ['Ảnh sản phẩm TMĐT', 'Shopee, Lazada, TikTok Shop: JPEG 2048px q=86'], ['Avatar & Thumbnail', 'WebP 640px, video preview 480p < 2 MB'], ['Web siêu nhẹ', 'Core Web Vitals: WebP 1600px q=72, video 720p']]],
+  ['Chất lượng gốc & nén cực đại', [['Visually Lossless', 'q=94, giữ độ phân giải gốc, PDF 250 DPI'], ['Siêu nhẹ <1MB', 'Mạng yếu, form upload gắt: WebP 1280px q=62, PDF 96 DPI'], ['Retina UI & Docs', 'Ảnh chụp màn hình Retina và pitch deck PDF 200 DPI'], ['In ấn & Lưu trữ', 'Giữ EXIF, ảnh q=92, PDF 220 DPI']]],
+  ['Tài liệu & chuyển đổi', [['Hồ sơ nộp online', 'Dịch vụ công, ngân hàng, tuyển dụng: PDF 150 DPI đọc rõ chữ'], ['PDF → Ảnh từng trang', 'Mỗi trang thành JPEG 150 DPI'], ['GIF demo / hướng dẫn', 'Video quay màn hình thành GIF 640px cho README, Notion'], ['Tách Audio (M4A)', 'Lấy âm thanh 128 kbps từ video họp, bài giảng']]]
+];
+$('plist').innerHTML = PL.map(([c, l]) => `<p class="cat">${c}</p><div class="presets">${l.map(([b, s]) => `<div class="pr"><b>${b}</b><span>${s}</span></div>`).join('')}</div>`).join('');
+}
+</script>
+</body>
+</html>

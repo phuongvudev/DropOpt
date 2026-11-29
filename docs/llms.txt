@@ -1,0 +1,13 @@
+# DropOpt
+
+> DropOpt là ứng dụng thanh menu macOS (14+, Universal) nén ảnh, video và PDF bằng kéo thả. Chọn preset theo nơi gửi (Web, Slack <8MB, Email <2MB, Discord, Zalo, Gmail, Instagram, YouTube 4K, hồ sơ online…) và nhận file nhẹ hơn để kéo thẳng vào app khác. Chạy hoàn toàn trên máy bằng ImageIO, AVFoundation, VideoToolbox (mã hoá phần cứng) và PDFKit.
+
+## Tài liệu
+- [Trang giới thiệu](https://phuongvudev.github.io/DropOpt/): tính năng, 22 preset, hỏi đáp, thử nén ảnh ngay trên trình duyệt
+
+## Tải về
+- [Bản mới nhất (.dmg)](https://github.com/phuongvudev/DropOpt/releases/latest)
+
+## Dự án liên quan
+- [VClip](https://phuongvudev.github.io/VClip/): trình quản lý bộ nhớ tạm cho Mac
+- [VietIME](https://phuongvudev.github.io/VietIME/): bộ gõ tiếng Việt
