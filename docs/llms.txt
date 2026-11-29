@@ -6,7 +6,7 @@
 - [Trang giới thiệu](https://phuongvudev.github.io/DropOpt/): tính năng, 22 preset, hỏi đáp, thử nén ảnh ngay trên trình duyệt
 
 ## Tải về
-- [Bản mới nhất (.dmg)](https://github.com/phuongvudev/DropOpt/releases/latest)
+- [Bản mới nhất (.pkg)](https://github.com/phuongvudev/DropOpt/releases/latest)
 
 ## Dự án liên quan
 - [VClip](https://phuongvudev.github.io/VClip/): trình quản lý bộ nhớ tạm cho Mac
